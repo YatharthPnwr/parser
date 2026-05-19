@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Syntax Analyzer — Compiler Design Project</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <span class="navbar-title">Python Syntax Analyzer</span>
+    <span class="navbar-subtitle">Compiler Design Lab — End Semester Project</span>
+  </nav>
+
+  <!-- Stats bar (hidden until analysis runs) -->
+  <div id="stats-bar" class="stats-bar hidden">
+    <span id="stat-errors">0 errors found</span>
+    <span class="sep">|</span>
+    <span id="stat-tokens">0 tokens</span>
+    <span class="sep">|</span>
+    <span id="stat-symbols">0 symbols</span>
+  </div>
+
+  <!-- Main two-column layout -->
+  <div class="main-layout">
+
+    <!-- LEFT: Code input panel -->
+    <div class="input-panel">
+      <label for="code-input" class="panel-label">Paste your Python code here</label>
+      <textarea id="code-input" class="code-textarea" spellcheck="false"
+        placeholder="# Paste Python code here and click Analyze
+# Keyboard shortcut: Ctrl+Enter
+
+def greet(name):
+    print('Hello, ' + name)
+
+greet('World')
+"></textarea>
+      <button id="analyze-btn" class="analyze-btn" onclick="analyzeCode()">
+        Analyze
+      </button>
+
+      <!-- Loading spinner (hidden by default) -->
+      <div id="spinner" class="spinner hidden">
+        <div class="spinner-ring"></div>
+        <span>Analyzing...</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Tabbed output panel -->
+    <div class="output-panel">
+
+      <!-- Tab buttons -->
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-btn-errors"
+                onclick="switchTab('errors')">Errors</button>
+        <button class="tab-btn" id="tab-btn-tokens"
+                onclick="switchTab('tokens')">Token Table</button>
+        <button class="tab-btn" id="tab-btn-symbols"
+                onclick="switchTab('symbols')">Symbol Table</button>
+        <button class="tab-btn" id="tab-btn-transformed"
+                onclick="switchTab('transformed')">Transformed</button>
+      </div>
+
+      <!-- Tab panels -->
+      <div id="panel-errors" class="tab-panel active">
+        <p class="placeholder-text">Run the analyzer to see errors.</p>
+      </div>
+
+      <div id="panel-tokens" class="tab-panel">
+        <p class="placeholder-text">Run the analyzer to see the token table.</p>
+      </div>
+
+      <div id="panel-symbols" class="tab-panel">
+        <p class="placeholder-text">Run the analyzer to see the symbol table.</p>
+      </div>
+
+      <div id="panel-transformed" class="tab-panel">
+        <p class="placeholder-text">Run the analyzer to see transformed statements.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
