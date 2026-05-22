@@ -281,7 +281,7 @@ void tokenize_line(char *line, int line_no) {
  */
 void tokenize_all_lines() {
     int i;
-    printf("[Phase 2] Starting lexical analysis...\n");
+    fprintf(stderr, "[Phase 2] Starting lexical analysis...\n");
 
     for (i = 0; i < total_lines; i++) {
         char *line = source[i];
@@ -299,7 +299,7 @@ void tokenize_all_lines() {
         tokenize_line(line, i + 1); /* line numbers are 1-indexed */
     }
 
-    printf("[Phase 2] Tokenized %d tokens from %d lines.\n",
+    fprintf(stderr, "[Phase 2] Tokenized %d tokens from %d lines.\n",
            total_tokens, total_lines);
 
     /* Build the transformed statement table */
@@ -354,7 +354,7 @@ void generate_transformed_statements() {
         }
     }
 
-    printf("[Phase 2] Generated %d transformed statements.\n", transformed_count);
+    fprintf(stderr, "[Phase 2] Generated %d transformed statements.\n", transformed_count);
 }
 
 /*

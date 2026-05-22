@@ -268,7 +268,7 @@ void check_indentation() {
  */
 void check_syntax_all() {
     int i;
-    printf("[Phase 3] Running syntax analysis...\n");
+    fprintf(stderr, "[Phase 3] Running syntax analysis...\n");
 
     /* Check each line for missing colons */
     for (i = 0; i < total_lines; i++) {
@@ -281,5 +281,5 @@ void check_syntax_all() {
     /* Check indentation consistency */
     check_indentation();
 
-    printf("[Phase 3] Syntax check complete. Errors so far: %d\n", error_count);
+    fprintf(stderr, "[Phase 3] Syntax check complete. Errors so far: %d\n", error_count);
 }

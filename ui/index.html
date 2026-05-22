@@ -62,6 +62,10 @@ greet('World')
                 onclick="switchTab('symbols')">Symbol Table</button>
         <button class="tab-btn" id="tab-btn-transformed"
                 onclick="switchTab('transformed')">Transformed</button>
+        <button class="tab-btn" id="tab-btn-parsetrees"
+                onclick="switchTab('parsetrees')">Parse Trees</button>
+        <button class="tab-btn" id="tab-btn-parsingtables"
+                onclick="switchTab('parsingtables')">Parsing Tables</button>
       </div>
 
       <!-- Tab panels -->
@@ -79,6 +83,14 @@ greet('World')
 
       <div id="panel-transformed" class="tab-panel">
         <p class="placeholder-text">Run the analyzer to see transformed statements.</p>
+      </div>
+
+      <div id="panel-parsetrees" class="tab-panel">
+        <p class="placeholder-text">Run the analyzer to see parse trees.</p>
+      </div>
+
+      <div id="panel-parsingtables" class="tab-panel">
+        <p class="placeholder-text">Run the analyzer to see LR(1)/LALR(1) parsing tables.</p>
       </div>
 
     </div>

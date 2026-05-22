@@ -123,6 +123,14 @@ int main(int argc, char *argv[]) {
     /* Phase 4: Detect all 7 categories of errors */
     detect_all_errors();
 
+    /* Phase: Parser — build parse trees for every transformed statement */
+    parse_all_statements();
+
+    /* Print parsing tables and generate DOT file (both to stderr/file) */
+    fprintf(stderr, "\n");
+    generate_parsing_tables();
+    generate_dot_file("lr1_automaton.dot");
+
     /* Phase 5: Output everything as JSON to stdout */
     output_as_json();
 

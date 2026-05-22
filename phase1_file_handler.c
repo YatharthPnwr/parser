@@ -35,6 +35,6 @@ void read_file(const char *filename) {
 
     fclose(fp);
 
-    printf("[Phase 1] Successfully read %d lines from '%s'\n",
+    fprintf(stderr, "[Phase 1] Successfully read %d lines from '%s'\n",
            total_lines, filename);
 }

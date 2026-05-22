@@ -9,7 +9,8 @@ const API_URL = "http://localhost:8080/analyze";
  * and update the active styling on the tab buttons.
  */
 function switchTab(tabName) {
-  const panels = ["errors", "tokens", "symbols", "transformed"];
+  const panels = ["errors", "tokens", "symbols", "transformed",
+                  "parsetrees", "parsingtables"];
 
   panels.forEach(name => {
     const panel = document.getElementById("panel-" + name);
@@ -150,7 +151,6 @@ function renderSymbolTable(symbols) {
 
 /**
  * renderTransformed — two-column table showing original vs transformed statements.
- * Original: raw source line. Transformed: identifiers replaced with type labels.
  */
 function renderTransformed(statements) {
   const panel = document.getElementById("panel-transformed");
@@ -190,17 +190,200 @@ function renderTransformed(statements) {
   panel.appendChild(table);
 }
 
+/* ── Parse Trees (collapsible list) ───────────────────────────────────── */
+
+/**
+ * buildTreeHtml — recursively build a nested <ul>/<li> parse tree.
+ */
+function buildTreeHtml(node) {
+  if (!node) return '';
+
+  const isLeaf = node.lexeme !== undefined && node.lexeme !== '';
+  const label  = isLeaf
+    ? `<span class="tree-terminal">${escapeHtml(node.symbol)}: <em>${escapeHtml(node.lexeme)}</em></span>`
+    : `<span class="tree-nonterminal">&lt;${escapeHtml(node.symbol)}&gt;</span>`;
+
+  if (!node.children || node.children.length === 0) {
+    return `<li>${label}</li>`;
+  }
+
+  let childHtml = '';
+  for (const child of node.children) {
+    childHtml += buildTreeHtml(child);
+  }
+  return `<li>${label}<ul>${childHtml}</ul></li>`;
+}
+
+/**
+ * renderParseTrees — one collapsible card per transformed statement.
+ */
+function renderParseTrees(trees) {
+  const panel = document.getElementById('panel-parsetrees');
+  panel.innerHTML = '';
+
+  if (!trees || trees.length === 0) {
+    panel.innerHTML = '<p class="placeholder-text">No parse trees available.</p>';
+    return;
+  }
+
+  trees.forEach((entry, idx) => {
+    const card = document.createElement('div');
+    card.className = 'tree-card';
+
+    const header = document.createElement('div');
+    header.className = 'tree-card-header';
+    header.innerHTML = `
+      <span class="tree-line-badge">Line ${entry.line}</span>
+      <code class="tree-original">${escapeHtml(entry.original || '')}</code>
+      <span class="tree-toggle">&#9660;</span>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'tree-card-body';
+
+    if (entry.tree) {
+      const ul = document.createElement('ul');
+      ul.className = 'parse-tree-root';
+      ul.innerHTML = buildTreeHtml(entry.tree);
+      body.appendChild(ul);
+    } else {
+      body.innerHTML = '<p class="placeholder-text">No tree for this statement.</p>';
+    }
+
+    /* Toggle expand/collapse on click */
+    header.addEventListener('click', () => {
+      const open = body.style.display !== 'none';
+      body.style.display = open ? 'none' : 'block';
+      header.querySelector('.tree-toggle').innerHTML = open ? '&#9654;' : '&#9660;';
+    });
+
+    /* First card open, rest collapsed */
+    if (idx > 0) {
+      body.style.display = 'none';
+      header.querySelector('.tree-toggle').innerHTML = '&#9654;';
+    }
+
+    card.appendChild(header);
+    card.appendChild(body);
+    panel.appendChild(card);
+  });
+}
+
+/* ── Parsing Tables ────────────────────────────────────────────────────── */
+
+/**
+ * renderParsingTables — show LR(1)/LALR(1) grammar productions,
+ * ACTION table, and GOTO table.
+ */
+function renderParsingTables(tables) {
+  const panel = document.getElementById('panel-parsingtables');
+  panel.innerHTML = '';
+
+  if (!tables) {
+    panel.innerHTML = '<p class="placeholder-text">No parsing tables available.</p>';
+    return;
+  }
+
+  /* Productions */
+  const prodSec = document.createElement('div');
+  prodSec.innerHTML = '<h3 class="table-section-title">Grammar Productions</h3>';
+  const prodList = document.createElement('ol');
+  prodList.className = 'productions-list';
+  prodList.start = '0';
+  (tables.productions || []).forEach(p => {
+    const li = document.createElement('li');
+    li.textContent = p.rule;
+    prodList.appendChild(li);
+  });
+  prodSec.appendChild(prodList);
+  panel.appendChild(prodSec);
+
+  const note = document.createElement('p');
+  note.className = 'table-note';
+  note.textContent = tables.note || '';
+  panel.appendChild(note);
+
+  /* ACTION table */
+  panel.appendChild(buildDataTable(
+    'LR(1) ACTION Table',
+    tables.action_headers || [],
+    tables.action_rows    || [],
+    cellClass_action
+  ));
+
+  /* GOTO table */
+  panel.appendChild(buildDataTable(
+    'LR(1) / LALR(1) GOTO Table',
+    tables.goto_headers || [],
+    tables.goto_rows    || [],
+    () => ''
+  ));
+
+  const lalrNote = document.createElement('p');
+  lalrNote.className = 'table-note';
+  lalrNote.innerHTML = '<strong>LALR(1):</strong> Identical to LR(1) for this grammar — no states share the same core, so no merging is needed.';
+  panel.appendChild(lalrNote);
+}
+
+function cellClass_action(val) {
+  if (!val) return 'tbl-error';
+  if (val === 'acc') return 'tbl-accept';
+  if (val[0] === 's') return 'tbl-shift';
+  if (val[0] === 'r') return 'tbl-reduce';
+  return '';
+}
+
+function buildDataTable(title, headers, rows, cellClassFn) {
+  const section = document.createElement('div');
+  section.innerHTML = `<h3 class="table-section-title">${escapeHtml(title)}</h3>`;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'table-scroll';
+
+  const table = document.createElement('table');
+  table.className = 'data-table parsing-table';
+
+  const thead = document.createElement('thead');
+  const hrow  = document.createElement('tr');
+  headers.forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    hrow.appendChild(th);
+  });
+  thead.appendChild(hrow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    row.forEach((cell, ci) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      if (ci > 0) td.className = cellClassFn(cell);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  wrapper.appendChild(table);
+  section.appendChild(wrapper);
+  return section;
+}
+
+/* ── Main analysis function ─────────────────────────────────────────────── */
+
 /**
  * renderResults — called after a successful API response.
- * Updates all four panels and the stats bar.
  */
 function renderResults(data) {
   renderErrors(data.errors || []);
   renderTokenTable(data.tokens || []);
   renderSymbolTable(data.symbol_table || []);
   renderTransformed(data.transformed_statements || []);
+  renderParseTrees(data.parse_trees || []);
+  renderParsingTables(data.parsing_tables || null);
 
-  /* Update stats bar */
   document.getElementById("stat-errors").textContent =
     `${data.error_count || 0} error(s) found`;
   document.getElementById("stat-tokens").textContent =
@@ -209,16 +392,11 @@ function renderResults(data) {
     `${(data.symbol_table || []).length} symbols`;
 
   document.getElementById("stats-bar").classList.remove("hidden");
-
-  /* Switch to errors tab to show the most important info first */
   switchTab("errors");
 }
 
-/* ── Main analysis function ─────────────────────────────────────────────── */
-
 /**
- * analyzeCode — POST the code from the textarea to the bridge server,
- * then render the results.
+ * analyzeCode — POST code to bridge, render results.
  */
 async function analyzeCode() {
   const code = document.getElementById("code-input").value;
@@ -228,7 +406,6 @@ async function analyzeCode() {
     return;
   }
 
-  /* Show spinner, disable button */
   document.getElementById("spinner").classList.remove("hidden");
   document.getElementById("analyze-btn").disabled = true;
 
@@ -239,15 +416,12 @@ async function analyzeCode() {
       body:    code
     });
 
-    if (!response.ok) {
-      throw new Error(`Server error: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Server error: ${response.status}`);
 
     const data = await response.json();
     renderResults(data);
 
   } catch (err) {
-    /* Show error in the errors panel */
     document.getElementById("panel-errors").innerHTML = `
       <div class="error-card error-SyntaxError">
         <div class="error-card-header">
@@ -259,7 +433,6 @@ async function analyzeCode() {
     `;
     switchTab("errors");
   } finally {
-    /* Always hide spinner and re-enable button */
     document.getElementById("spinner").classList.add("hidden");
     document.getElementById("analyze-btn").disabled = false;
   }
@@ -267,9 +440,6 @@ async function analyzeCode() {
 
 /* ── Utility ──────────────────────────────────────────────────────────── */
 
-/**
- * escapeHtml — prevent XSS by escaping special HTML characters.
- */
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g,  "&amp;")
@@ -281,7 +451,6 @@ function escapeHtml(text) {
 
 /* ── Event Listeners ─────────────────────────────────────────────────── */
 
-/* Ctrl+Enter in the textarea triggers analysis */
 document.getElementById("code-input").addEventListener("keydown", function(e) {
   if (e.key === "Enter" && e.ctrlKey) {
     e.preventDefault();

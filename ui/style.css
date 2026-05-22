@@ -371,3 +371,297 @@ body {
     min-height: 260px;
   }
 }
+
+/* ============================================================
+   Parse Tree Cards
+   ============================================================ */
+.tree-card {
+  border: 1px solid #e0e3f0;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.tree-card-header {
+  background: #f0f3fb;
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.tree-card-header:hover { background: #e4e8f8; }
+
+.tree-line-badge {
+  background: #1a1a2e;
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tree-original {
+  font-family: "Fira Code", monospace;
+  font-size: 0.84rem;
+  color: #333;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-toggle {
+  color: #888;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.tree-card-body {
+  padding: 12px 16px;
+  overflow-x: auto;
+}
+
+/* Nested tree list */
+.parse-tree-root,
+.parse-tree-root ul {
+  list-style: none;
+  padding-left: 20px;
+  margin: 0;
+  position: relative;
+}
+
+.parse-tree-root li {
+  margin: 3px 0;
+  position: relative;
+  padding-left: 14px;
+  font-family: "Fira Code", monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* Connector lines */
+.parse-tree-root li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 10px;
+  height: 1px;
+  background: #bbc;
+}
+
+.parse-tree-root li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #bbc;
+}
+
+.parse-tree-root li:last-child::after {
+  height: 11px;
+}
+
+.tree-nonterminal {
+  color: #1a1a2e;
+  font-weight: 700;
+}
+
+.tree-terminal {
+  color: #1976d2;
+}
+
+.tree-terminal em {
+  color: #388e3c;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Parsing Tables
+   ============================================================ */
+.table-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 16px 0 8px 0;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #e0e3f0;
+}
+
+.table-note {
+  font-size: 0.85rem;
+  color: #555;
+  background: #f8f9fc;
+  border-left: 4px solid #4e6ef2;
+  padding: 8px 12px;
+  margin: 8px 0 16px 0;
+  border-radius: 4px;
+}
+
+.productions-list {
+  font-family: "Fira Code", monospace;
+  font-size: 0.85rem;
+  padding-left: 28px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.parsing-table td.tbl-shift  { background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.parsing-table td.tbl-reduce { background: #e3f2fd; color: #1565c0; font-weight: 700; }
+.parsing-table td.tbl-accept { background: #f3e5f5; color: #6a1b9a; font-weight: 700; }
+.parsing-table td.tbl-error  { background: #fafafa; color: #ccc; }
+
+/* ============================================================
+   Parse Graph (LR(1) Automaton)
+   ============================================================ */
+.graph-panel {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.graph-panel.active { display: flex; }
+
+#graph-container {
+  width: 100%;
+  height: 520px;
+  border: 1px solid #dde;
+  border-radius: 8px;
+  background: #fafbff;
+  overflow: hidden;
+}
+
+.graph-hint {
+  font-size: 0.8rem;
+  color: #777;
+  text-align: center;
+}
+
+.graph-hint.hidden { display: none; }
+
+/* Legend */
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.graph-legend.hidden { display: none; }
+
+.legend-sep { color: #aaa; margin-left: 4px; }
+
+.legend-item {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid rgba(0,0,0,0.15);
+}
+
+.legend-start       { background: #5b9bd5; color: #fff; }
+.legend-accept      { background: #70ad47; color: #fff; }
+.legend-shift       { background: #fff2cc; color: #333; border-color: #d6b656; }
+.legend-reduce      { background: #f4b8a0; color: #333; border-color: #c05020; }
+.legend-goto        { background: #e8eeff; color: #4472c4; border-color: #4472c4; }
+.legend-shift-edge  { background: #f0f0f0; color: #404040; }
+
+/* ============================================================
+   Parse Tree Graph Tab
+   ============================================================ */
+
+/* Statement selector button row */
+.pt-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8eaf0;
+  margin-bottom: 8px;
+}
+
+.pt-sel-btn {
+  background: #f0f3fb;
+  border: 1px solid #c8d0f0;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #444;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  font-family: "Fira Code", monospace;
+}
+
+.pt-sel-btn:hover      { background: #dde4fb; }
+.pt-sel-btn.pt-sel-active {
+  background: #1a1a2e;
+  color: #fff;
+  border-color: #1a1a2e;
+}
+
+/* Active statement info bar */
+.pt-stmt-info {
+  font-family: "Fira Code", monospace;
+  font-size: 0.84rem;
+  color: #333;
+  background: #f8f9fc;
+  border-left: 4px solid #4e6ef2;
+  padding: 6px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Parse tree legend */
+.pt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.76rem;
+}
+
+.ptl-item {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid rgba(0,0,0,0.2);
+  color: #fff;
+}
+
+.ptl-stmt  { background: #1a1a2e; }
+.ptl-ctrl  { background: #7030a0; }
+.ptl-expr  { background: #2e75b6; }
+.ptl-leaf  { background: #2e7d32; color: #fff; }
+
+/* Graph canvas container */
+.pt-graph-container {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid #dde;
+  border-radius: 8px;
+  background: #fafbff;
+  overflow: hidden;
+}
+
+/* Make parse-trees panel a flex column so graph stretches */
+#panel-parsetrees.active {
+  display: flex;
+  flex-direction: column;
+}

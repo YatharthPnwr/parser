@@ -703,41 +703,41 @@ void detect_wrong_arg_count() {
    Runs every detector in sequence.
    ============================================================ */
 void detect_all_errors() {
-    printf("[Phase 4] Running: detect_quotation_errors...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_quotation_errors...\n");
     detect_quotation_errors();
 
-    printf("[Phase 4] Running: detect_lexical_errors...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_lexical_errors...\n");
     detect_lexical_errors();
 
-    printf("[Phase 4] Running: detect_invalid_variable_names...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_invalid_variable_names...\n");
     detect_invalid_variable_names();
 
-    printf("[Phase 4] Running: detect_invalid_operators...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_invalid_operators...\n");
     detect_invalid_operators();
 
-    printf("[Phase 4] Running: detect_undefined_variables...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_undefined_variables...\n");
     detect_undefined_variables();
 
-    printf("[Phase 4] Running: detect_duplicate_params...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_duplicate_params...\n");
     detect_duplicate_params();
 
-    printf("[Phase 4] Running: detect_break_outside_loop...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_break_outside_loop...\n");
     detect_break_outside_loop();
 
-    printf("[Phase 4] Running: detect_division_by_zero...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_division_by_zero...\n");
     detect_division_by_zero();
 
-    printf("[Phase 4] Running: detect_unreachable_code...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_unreachable_code...\n");
     detect_unreachable_code();
 
-    printf("[Phase 4] Running: detect_missing_return_colon...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_missing_return_colon...\n");
     detect_missing_return_colon();
 
-    printf("[Phase 4] Running: detect_tab_space_mixing...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_tab_space_mixing...\n");
     detect_tab_space_mixing();
 
-    printf("[Phase 4] Running: detect_wrong_arg_count...\n");
+    fprintf(stderr, "[Phase 4] Running: detect_wrong_arg_count...\n");
     detect_wrong_arg_count();
 
-    printf("[Phase 4] Error detection complete. Total errors: %d\n", error_count);
+    fprintf(stderr, "[Phase 4] Error detection complete. Total errors: %d\n", error_count);
 }

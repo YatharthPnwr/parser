@@ -69,6 +69,28 @@ typedef struct {
 } TransformedStatement;
 
 /* ============================================================
+   PARSE TREE STRUCTS
+   Used by the recursive-descent parser in phase_parser.c.
+   ============================================================ */
+#define MAX_CHILDREN 10
+#define MAX_NODES    5000
+
+typedef struct ParseNode {
+    char  symbol[64];                       /* grammar symbol, e.g. "Expr", "ID" */
+    char  lexeme[64];                       /* actual text (terminals only) */
+    struct ParseNode *children[MAX_CHILDREN];
+    int   child_count;
+    int   is_terminal;                      /* 1 = leaf node, 0 = internal node */
+} ParseNode;
+
+/* One entry in the parse tree table — one per transformed statement */
+typedef struct {
+    int        line_no;
+    char       original[256];
+    ParseNode *root;
+} ParseTreeEntry;
+
+/* ============================================================
    GLOBAL ARRAYS — defined in main.c, declared extern here
    All phases read/write these shared globals.
    ============================================================ */
@@ -86,6 +108,12 @@ extern int    sym_count;
 
 extern TransformedStatement transformed[MAX_LINES];
 extern int transformed_count;
+
+/* Parse tree globals — defined in phase_parser.c */
+extern ParseNode      node_pool[MAX_NODES];
+extern int            node_count;
+extern ParseTreeEntry parse_tree_entries[MAX_LINES];
+extern int            parse_tree_count;
 
 /* ============================================================
    FUNCTION PROTOTYPES
@@ -126,6 +154,12 @@ void detect_missing_return_colon();
 void detect_quotation_errors();
 void detect_tab_space_mixing();
 void detect_wrong_arg_count();
+
+/* --- Phase: Parser --- */
+void parse_all_statements();
+void print_parse_tree(ParseNode *node, const char *prefix, int is_last);
+void generate_parsing_tables();
+void generate_dot_file(const char *filename);
 
 /* --- Phase 5: JSON Output --- */
 void output_as_json();
